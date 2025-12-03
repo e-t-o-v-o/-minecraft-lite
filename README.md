@@ -49,7 +49,7 @@ Simply open `index.html` in a modern web browser, or host with any static file s
 ### Local Development
 ```bash
 # Clone the repository
-git clone https://github.com/YOUR_USERNAME/minecraft-lite.git
+git clone https://github.com/e-t-o-v-o/-minecraft-lite.git
 cd minecraft-lite
 
 # Start a local server (Python)
