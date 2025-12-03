@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minecraft Lite</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="blocker">
+        <div id="instructions">
+            <h1>Minecraft Lite</h1>
+            <p>Click to play</p>
+            <div class="controls-info">
+                <p><strong>WASD</strong> - Move</p>
+                <p><strong>SPACE</strong> - Jump / Swim up</p>
+                <p><strong>LEFT CLICK</strong> - Mine / Attack</p>
+                <p><strong>RIGHT CLICK</strong> - Place / Eat / Use</p>
+                <p><strong>1-9</strong> - Select hotbar slot</p>
+                <p><strong>E</strong> - Open inventory</p>
+                <p><strong>SHIFT</strong> - Sprint</p>
+            </div>
+        </div>
+    </div>
+    
+    <div id="vignette"></div>
+    <div id="crosshair"></div>
+    <div id="hurt-overlay"></div>
+    <div id="underwater-overlay"></div>
+    
+    <!-- Health and hunger bars -->
+    <div id="status-bars">
+        <div id="health-bar">
+            <div class="heart full"></div>
+            <div class="heart full"></div>
+            <div class="heart full"></div>
+            <div class="heart full"></div>
+            <div class="heart full"></div>
+            <div class="heart full"></div>
+            <div class="heart full"></div>
+            <div class="heart full"></div>
+            <div class="heart full"></div>
+            <div class="heart full"></div>
+        </div>
+        <div id="hunger-bar">
+            <div class="hunger full"></div>
+            <div class="hunger full"></div>
+            <div class="hunger full"></div>
+            <div class="hunger full"></div>
+            <div class="hunger full"></div>
+            <div class="hunger full"></div>
+            <div class="hunger full"></div>
+            <div class="hunger full"></div>
+            <div class="hunger full"></div>
+            <div class="hunger full"></div>
+        </div>
+    </div>
+    
+    <!-- Air bubbles (underwater) -->
+    <div id="air-bar" style="display: none;">
+        <div class="bubble full"></div>
+        <div class="bubble full"></div>
+        <div class="bubble full"></div>
+        <div class="bubble full"></div>
+        <div class="bubble full"></div>
+        <div class="bubble full"></div>
+        <div class="bubble full"></div>
+        <div class="bubble full"></div>
+        <div class="bubble full"></div>
+        <div class="bubble full"></div>
+    </div>
+    
+    <!-- XP bar -->
+    <div id="xp-bar">
+        <div id="xp-fill"></div>
+        <span id="xp-level">0</span>
+    </div>
+    
+    <!-- Death screen -->
+    <div id="death-screen">
+        <h1>You Died!</h1>
+        <p id="death-message">Score: <span id="death-score">0</span></p>
+        <button id="respawn-btn">Respawn</button>
+    </div>
+    
+    <div id="selected-item-name"></div>
+    <div id="hotbar"></div>
+    
+    <div id="inventory" class="hidden">
+        <div id="inventory-panel">
+            <h2>Inventory</h2>
+            <div id="crafting-area">
+                <h3>Crafting</h3>
+                <div id="crafting-grid"></div>
+                <div id="craft-arrow">➡</div>
+                <div id="craft-result" class="craft-slot" title=""></div>
+            </div>
+            <p id="craft-hint">Left-click to pick up/place items. Right-click to place one or pick up half.</p>
+            <div id="inventory-grid"></div>
+            <h3 style="margin-top: 12px;">Hotbar</h3>
+            <div id="inventory-hotbar"></div>
+        </div>
+    </div>
+    
+    <div id="debug-info">
+        <span id="fps">FPS: 0</span>
+        <span id="position">Pos: 0, 0, 0</span>
+        <span id="time-display">06:00 (Day)</span>
+    </div>
+    
+    <div id="break-progress-container">
+        <div id="break-progress-bar"></div>
+    </div>
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+        }
+    }
+    </script>
+    <script type="module" src="js/main.js"></script>
+</body>
+</html>

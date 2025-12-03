@@ -1,0 +1,537 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    overflow: hidden;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #1a1a2e;
+}
+
+canvas {
+    display: block;
+}
+
+#blocker {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.7);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+    cursor: pointer;
+}
+
+#blocker.hidden {
+    display: none;
+}
+
+#instructions {
+    text-align: center;
+    color: white;
+    padding: 40px;
+    background: rgba(0, 0, 0, 0.8);
+    border-radius: 10px;
+    border: 3px solid #4a4a4a;
+}
+
+#instructions h1 {
+    font-size: 48px;
+    margin-bottom: 20px;
+    color: #7cfc00;
+    text-shadow: 3px 3px 0 #2d5a00;
+    font-family: 'Courier New', monospace;
+}
+
+#instructions p {
+    font-size: 18px;
+    margin: 10px 0;
+}
+
+.controls-info {
+    margin-top: 20px;
+    text-align: left;
+    display: inline-block;
+}
+
+.controls-info p {
+    font-size: 14px;
+    margin: 5px 0;
+}
+
+#crosshair {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    z-index: 50;
+    width: 24px;
+    height: 24px;
+}
+
+#crosshair::before,
+#crosshair::after {
+    content: '';
+    position: absolute;
+    background: white;
+    mix-blend-mode: difference;
+}
+
+#crosshair::before {
+    width: 2px;
+    height: 16px;
+    left: 11px;
+    top: 4px;
+}
+
+#crosshair::after {
+    width: 16px;
+    height: 2px;
+    left: 4px;
+    top: 11px;
+}
+
+#selected-item-name {
+    position: fixed;
+    bottom: 65px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: white;
+    font-family: 'Courier New', monospace;
+    font-size: 14px;
+    text-shadow: 2px 2px 0 #3f3f3f;
+    z-index: 50;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+}
+
+#selected-item-name.visible {
+    opacity: 1;
+}
+
+#hotbar {
+    position: fixed;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 0;
+    background: #000;
+    padding: 2px;
+    z-index: 50;
+    image-rendering: pixelated;
+}
+
+.hotbar-slot {
+    width: 44px;
+    height: 44px;
+    background: #8b8b8b;
+    border: 2px solid #373737;
+    border-top-color: #fff;
+    border-left-color: #fff;
+    border-right-color: #373737;
+    border-bottom-color: #373737;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    image-rendering: pixelated;
+    box-sizing: border-box;
+}
+
+.hotbar-slot.selected {
+    border: 3px solid #fff;
+    background: #c6c6c6;
+    box-shadow: 0 0 0 2px #000, inset 0 0 0 1px rgba(255,255,255,0.3);
+    transform: scale(1.05);
+    z-index: 1;
+}
+
+.hotbar-slot::before {
+    content: attr(data-slot);
+    position: absolute;
+    top: 1px;
+    left: 3px;
+    font-size: 8px;
+    color: rgba(255,255,255,0.5);
+    font-family: monospace;
+    display: none;
+}
+
+.hotbar-slot canvas {
+    width: 32px;
+    height: 32px;
+    image-rendering: pixelated;
+}
+
+.slot-count {
+    position: absolute;
+    bottom: 1px;
+    right: 3px;
+    color: white;
+    font-size: 11px;
+    font-weight: bold;
+    text-shadow: 2px 2px 0 #3f3f3f;
+    font-family: 'Courier New', monospace;
+}
+
+#inventory {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 200;
+}
+
+#inventory.hidden {
+    display: none;
+}
+
+#inventory-panel {
+    background: #c6c6c6;
+    padding: 8px;
+    border: 4px solid #555;
+    border-top-color: #fff;
+    border-left-color: #fff;
+    image-rendering: pixelated;
+    position: relative;
+}
+
+/* Slot count styling - ensure visibility */
+.craft-slot .slot-count,
+.inv-slot .slot-count {
+    position: absolute;
+    bottom: 2px;
+    right: 4px;
+    color: white;
+    font-size: 12px;
+    font-weight: bold;
+    text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
+    font-family: 'Courier New', monospace;
+    pointer-events: none;
+}
+
+#inventory-panel h2, #inventory-panel h3 {
+    color: #404040;
+    margin-bottom: 8px;
+    font-family: 'Courier New', monospace;
+    text-shadow: 1px 1px 0 #fff;
+}
+
+#crafting-area {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+    padding: 8px;
+    background: #c6c6c6;
+}
+
+#crafting-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 40px);
+    gap: 2px;
+}
+
+.craft-slot, .inv-slot {
+    width: 40px;
+    height: 40px;
+    background: #8b8b8b;
+    border: 2px solid #373737;
+    border-top-color: #555;
+    border-left-color: #555;
+    border-right-color: #fff;
+    border-bottom-color: #fff;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    position: relative;
+}
+
+.craft-slot:hover, .inv-slot:hover {
+    background: #a8a8a8;
+}
+
+.craft-slot canvas, .inv-slot canvas {
+    width: 32px;
+    height: 32px;
+    image-rendering: pixelated;
+}
+
+#craft-arrow {
+    font-size: 24px;
+    color: #404040;
+    font-weight: bold;
+}
+
+#craft-hint {
+    font-size: 11px;
+    color: #606060;
+    margin: 8px 0;
+    font-style: italic;
+}
+
+#inventory-grid {
+    display: grid;
+    grid-template-columns: repeat(9, 40px);
+    gap: 2px;
+    padding: 4px;
+}
+
+#inventory-hotbar {
+    display: grid;
+    grid-template-columns: repeat(9, 40px);
+    gap: 2px;
+    padding: 4px;
+}
+
+#debug-info {
+    position: fixed;
+    top: 10px;
+    left: 10px;
+    color: white;
+    font-size: 12px;
+    font-family: monospace;
+    z-index: 50;
+    text-shadow: 1px 1px 2px black;
+}
+
+#break-progress-container {
+    position: fixed;
+    bottom: 70px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 200px;
+    height: 4px;
+    background: rgba(0, 0, 0, 0.5);
+    border: 1px solid #333;
+    z-index: 50;
+    display: none;
+}
+
+#break-progress-container.visible {
+    display: block;
+}
+
+#break-progress-bar {
+    height: 100%;
+    background: linear-gradient(to right, #4a4, #6c6);
+    width: 0%;
+    transition: width 0.05s linear;
+}
+
+/* Vignette effect for immersion */
+#vignette {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 40;
+    background: radial-gradient(ellipse at center, transparent 60%, rgba(0,0,0,0.3) 100%);
+}
+
+#debug-info span {
+    display: block;
+    margin: 2px 0;
+}
+
+/* Hurt overlay - red flash when damaged */
+#hurt-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 0, 0, 0.4);
+    pointer-events: none;
+    z-index: 45;
+    opacity: 0;
+    transition: opacity 0.1s;
+}
+
+#underwater-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(30, 80, 150, 0.3);
+    pointer-events: none;
+    z-index: 44;
+    opacity: 0;
+    transition: opacity 0.3s;
+}
+
+/* Status bars container */
+#status-bars {
+    position: fixed;
+    bottom: 62px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 8px;
+    z-index: 50;
+    width: 364px;
+    justify-content: space-between;
+}
+
+/* Health bar with Minecraft-style hearts */
+#health-bar {
+    display: flex;
+    gap: 0px;
+}
+
+#hunger-bar {
+    display: flex;
+    gap: 0px;
+    flex-direction: row-reverse;
+}
+
+.heart, .hunger {
+    width: 18px;
+    height: 18px;
+    background-size: contain;
+    image-rendering: pixelated;
+}
+
+.heart.full {
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect x="1" y="3" width="14" height="10" fill="%23aa0000"/><rect x="3" y="1" width="4" height="2" fill="%23aa0000"/><rect x="9" y="1" width="4" height="2" fill="%23aa0000"/><rect x="3" y="13" width="10" height="2" fill="%23aa0000"/><rect x="1" y="11" width="2" height="2" fill="%23aa0000"/><rect x="13" y="11" width="2" height="2" fill="%23aa0000"/><rect x="2" y="4" width="12" height="8" fill="%23ff2222"/><rect x="4" y="2" width="3" height="2" fill="%23ff2222"/><rect x="9" y="2" width="3" height="2" fill="%23ff2222"/><rect x="3" y="4" width="2" height="3" fill="%23ff8888"/><rect x="10" y="4" width="2" height="3" fill="%23ff8888"/></svg>') center/contain no-repeat;
+}
+
+.heart.empty {
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect x="1" y="3" width="14" height="10" fill="%23330000"/><rect x="3" y="1" width="4" height="2" fill="%23330000"/><rect x="9" y="1" width="4" height="2" fill="%23330000"/><rect x="3" y="13" width="10" height="2" fill="%23330000"/><rect x="1" y="11" width="2" height="2" fill="%23330000"/><rect x="13" y="11" width="2" height="2" fill="%23330000"/><rect x="2" y="4" width="12" height="8" fill="%23550000"/></svg>') center/contain no-repeat;
+}
+
+.hunger.full {
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect x="3" y="2" width="10" height="12" fill="%23654321"/><rect x="5" y="1" width="6" height="2" fill="%23654321"/><rect x="5" y="13" width="6" height="2" fill="%23654321"/><rect x="4" y="3" width="8" height="10" fill="%238B4513"/><rect x="6" y="2" width="4" height="2" fill="%238B4513"/><rect x="5" y="5" width="2" height="3" fill="%23a0522d"/><rect x="9" y="5" width="2" height="3" fill="%23a0522d"/></svg>') center/contain no-repeat;
+}
+
+.hunger.empty {
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect x="3" y="2" width="10" height="12" fill="%23222"/><rect x="5" y="1" width="6" height="2" fill="%23222"/><rect x="5" y="13" width="6" height="2" fill="%23222"/><rect x="4" y="3" width="8" height="10" fill="%23333"/></svg>') center/contain no-repeat;
+}
+
+/* Air bubbles */
+#air-bar {
+    position: fixed;
+    bottom: 82px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 0px;
+    z-index: 50;
+    margin-left: 92px;
+}
+
+.bubble {
+    width: 18px;
+    height: 18px;
+    background-size: contain;
+    image-rendering: pixelated;
+}
+
+.bubble.full {
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="%2388ccff" stroke="%23446688" stroke-width="1"/><circle cx="6" cy="6" r="2" fill="%23aaddff"/></svg>') center/contain no-repeat;
+}
+
+.bubble.empty {
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="%23446688" stroke-width="1"/></svg>') center/contain no-repeat;
+}
+
+/* XP bar */
+#xp-bar {
+    position: fixed;
+    bottom: 56px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 364px;
+    height: 5px;
+    background: #222;
+    border: 1px solid #000;
+    z-index: 49;
+}
+
+#xp-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(to bottom, #8aff8a, #4adf4a);
+}
+
+#xp-level {
+    position: absolute;
+    top: -14px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: #8aff8a;
+    font-size: 10px;
+    font-family: 'Courier New', monospace;
+    text-shadow: 1px 1px 0 #000, -1px -1px 0 #000, 1px -1px 0 #000, -1px 1px 0 #000;
+}
+
+/* Death screen */
+#death-screen {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(100, 0, 0, 0.7);
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 200;
+}
+
+#death-screen.visible {
+    display: flex;
+}
+
+#death-screen h1 {
+    font-size: 64px;
+    color: #ff4444;
+    text-shadow: 4px 4px 0 #440000;
+    font-family: 'Courier New', monospace;
+    margin-bottom: 20px;
+}
+
+#death-message {
+    font-size: 24px;
+    color: #ccc;
+    font-family: 'Courier New', monospace;
+    margin-bottom: 30px;
+}
+
+#death-score {
+    color: #ffcc00;
+}
+
+#respawn-btn {
+    padding: 15px 40px;
+    font-size: 24px;
+    background: #555;
+    color: white;
+    border: 3px solid #888;
+    cursor: pointer;
+    font-family: 'Courier New', monospace;
+}
+
+#respawn-btn:hover {
+    background: #666;
+    border-color: #aaa;
+}
